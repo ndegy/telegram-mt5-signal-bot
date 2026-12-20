@@ -1,0 +1,35 @@
+# Copiare in config.yaml (non va committato) e compilare.
+telegram:
+  api_id: 0            # da https://my.telegram.org -> API development tools
+  api_hash: ""
+  session_file: signal_bot.session   # creato al primo login, riservato
+  channels:            # uno o più canali della sala segnali
+    - name: alpha
+      chat: "My Signals Room"   # @username, link t.me, id numerico o titolo esatto
+      topic: Alpha                     # solo se la sala è un gruppo con argomenti; altrimenti togliere
+      max_spread_pct_of_sl: 30         # facoltativo: scarta il segnale se lo spread supera il 30% dello SL
+
+risk:
+  risk_pct: 1              # default proposto a inizio sessione
+  max_total_risk_pct: 3    # tetto sul rischio sommato di tutte le posizioni e ordini del conto
+  # quando il lotto calcolato è sotto il minimo del broker (conto piccolo):
+  min_lot_max_risk_pct: 1.5         # due posizioni al lotto minimo se insieme rischiano al massimo questo
+  single_min_lot_max_risk_pct: 2    # altrimenti una sola (TP1) se rischia al massimo questo; oltre, segnale scartato
+
+symbols:               # nome usato dal trader -> simbolo sul broker (da verificare su broker principale)
+  GOLD: XAUUSD
+  EURUSD: EURUSD
+
+brokers:               # conti (terminali MT5) su cui calcolare i segnali; usati anche da signal_bot.spreadlog
+  main:
+    prefix: ~/.mt5
+  alt:
+    prefix: ~/.mt5-alt
+    symbols: {}        # solo i nomi diversi dalla mappa `symbols`, es. NDQ100: USTEC
+default_brokers: [main]   # conti proposti all'avvio (Invio); si può scegliere anche "entrambi"
+
+execution:             # regole per la modalità ORDINI VERI (scelta all'avvio)
+  max_signal_age_s: 20       # segnali arrivati più tardi non si eseguono
+  max_moved_to_tp_r: 0.3     # prezzo già mosso verso il TP oltre 0.3R: scartato
+  max_moved_to_sl_r: 0.5     # prezzo già mosso verso lo SL oltre 0.5R: scartato
+  max_daily_loss_pct: 3      # perdita del giorno oltre il 3% del saldo iniziale: stop per quel conto
